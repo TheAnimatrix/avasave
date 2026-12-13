@@ -1,0 +1,18 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- the avasave mark (same drawing as src/components/Logo.svelte, 100 units), scaled into the safe zone -->
+    <group android:translateX="18" android:translateY="18" android:scaleX="0.72" android:scaleY="0.72">
+        <group android:rotation="-22" android:pivotX="16" android:pivotY="29">
+            <path android:fillColor="#CFE0F8" android:pathData="M23,29 h17 a7,7 0 0 1 7,7 v26 a7,7 0 0 1 -7,7 h-17 a7,7 0 0 1 -7,-7 v-26 a7,7 0 0 1 7,-7 z" />
+        </group>
+        <group android:rotation="22" android:pivotX="84" android:pivotY="29">
+            <path android:fillColor="#F6CFDF" android:pathData="M60,29 h17 a7,7 0 0 1 7,7 v26 a7,7 0 0 1 -7,7 h-17 a7,7 0 0 1 -7,-7 v-26 a7,7 0 0 1 7,-7 z" />
+        </group>
+        <path android:fillColor="#F7DCAE" android:pathData="M41,18 h18 a7,7 0 0 1 7,7 v30 a7,7 0 0 1 -7,7 h-18 a7,7 0 0 1 -7,-7 v-30 a7,7 0 0 1 7,-7 z" />
+        <path android:fillColor="#D6EAB0" android:pathData="M33,35 a6,6 0 0 1 6,-6 h22 a6,6 0 0 1 6,6 v43.6 a1.6,1.6 0 0 1 -2.5,1.3 L50,70.6 l-14.5,9.3 a1.6,1.6 0 0 1 -2.5,-1.3 z" />
+        <path android:fillColor="#141414" android:pathData="M50,54.6 c-5,-3.9 -8.8,-6.9 -8.8,-10.8 c0,-2.6 2,-4.5 4.4,-4.5 c1.8,0 3.4,1 4.4,2.6 c1,-1.6 2.6,-2.6 4.4,-2.6 c2.4,0 4.4,1.9 4.4,4.5 c0,3.9 -3.8,6.9 -8.8,10.8 z" />
+    </group>
+</vector>

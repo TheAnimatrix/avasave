@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ava_bg">#FBFBFD</color>
+    <color name="ava_lime">#C6F432</color>
+    <color name="colorPrimary">#141319</color>
+    <color name="colorPrimaryDark">#FBFBFD</color>
+    <color name="colorAccent">#C6F432</color>
+</resources>
