@@ -1,7 +1,7 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.avarnic.avasave',
+  appId: 'com.avarnic.save',
   appName: 'avasave',
   webDir: 'dist',
   backgroundColor: '#fbfbfd',

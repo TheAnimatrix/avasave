@@ -3,7 +3,7 @@
 A private place for the reels, posts, videos and links you want to come back to.
 Your library stays on the phone. There is no account and no server.
 
-Built with Svelte 5, Vite, TypeScript and Capacitor 7. App ID: `com.avarnic.avasave`.
+Built with Svelte 5, Vite, TypeScript and Capacitor 7. App ID: `com.avarnic.save`.
 
 ## What it does
 

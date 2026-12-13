@@ -1,5 +1,5 @@
 // Links shared into avasave from other apps (Android share sheet).
-// The native side is a small plugin in android/app/src/main/java/com/avarnic/avasave/ShareIntentPlugin.java
+// The native side is a small plugin in android/app/src/main/java/com/avarnic/save/ShareIntentPlugin.java
 import { Capacitor, registerPlugin, type PluginListenerHandle } from '@capacitor/core';
 
 export interface SharedItem {

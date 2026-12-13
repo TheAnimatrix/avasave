@@ -1,4 +1,4 @@
-package com.avarnic.avasave;
+package com.avarnic.save;
 
 import android.graphics.Color;
 import android.os.Build;

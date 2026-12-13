@@ -1,4 +1,4 @@
-package com.avarnic.avasave;
+package com.avarnic.save;
 
 import android.content.Intent;
 
