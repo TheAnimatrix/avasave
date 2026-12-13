@@ -5,7 +5,8 @@
   import { closeSheet, openPage, toast } from '../lib/nav.svelte';
   import type { SaveType } from '../lib/types';
   import { detectType, fetchMeta, sourceName, storeImage } from '../lib/linkinfo';
-  import { suggestCategory, suggestTags, tagColor } from '../lib/tags';
+  import { suggestTags, tagColor } from '../lib/tags';
+  import { guessCategory, suggestTagsFor, type TagIdea } from '../lib/classify';
   import { findUrl, normalizeUrl, resizeImage, stripeBg } from '../lib/util';
   import { fileSrc, type SharedItem } from '../lib/shareIntent';
   import Sheet from './Sheet.svelte';
@@ -32,19 +33,36 @@
   let categoryId = $state<string | null>(null);
   let catTouched = false;
   let suggested = $state<string[]>([]);
-  let tags = $state<string[]>([]);
-  let dropped = new Set<string>();
+  let guessed = $state(false);
+  // tag ideas to tap; `chosen` is what gets saved. A tap the user made is never undone by a later refresh.
+  let ideas = $state<TagIdea[]>([]);
+  let chosen = $state<string[]>([]);
+  const touchedTags = new Set<string>();
 
   const cat = $derived(lib.categories.find((c) => c.id === categoryId));
   const color = $derived(cat?.color ?? '#c9c7d1');
   const many = files.length > 1;
 
+  /** guess the category and tags on the phone, from the caption, title, hashtags, link and source */
   function refresh() {
-    const text = [title, caption, item.subject, creator, url].filter(Boolean).join(' ');
-    tags = suggestTags(text, lib.saves).filter((t) => !dropped.has(t));
-    const best = suggestCategory(text, tags, lib.categories, lib.saves);
-    suggested = best ? [best] : [];
-    if (!catTouched) categoryId = best;
+    const words = { title, caption: [caption, item.subject].filter(Boolean).join(' '), creator, url, source };
+    const fresh = suggestTagsFor(words, lib.saves);
+    // the built-in topic tags (knee, hike, outfit…) as extra ideas
+    for (const t of suggestTags([title, caption, creator].join(' '), lib.saves)) if (!fresh.some((x) => x.tag === t)) fresh.push({ tag: t, on: false });
+    const kept = ideas.filter((x) => touchedTags.has(x.tag));
+    ideas = [...kept, ...fresh.filter((x) => !touchedTags.has(x.tag))].slice(0, 8);
+    chosen = ideas.filter((x) => (touchedTags.has(x.tag) ? chosen.includes(x.tag) : x.on)).map((x) => x.tag);
+    const g = guessCategory({ ...words, tags: chosen }, lib.categories, lib.saves);
+    suggested = g.ranked.filter((x) => x.p >= 0.1).slice(0, 3).map((x) => x.id);
+    if (!catTouched) {
+      categoryId = g.pick;
+      guessed = !!g.pick;
+    }
+  }
+
+  function toggleTag(t: string) {
+    touchedTags.add(t);
+    chosen = chosen.includes(t) ? chosen.filter((x) => x !== t) : [...chosen, t];
   }
 
   onMount(() => {
@@ -73,15 +91,11 @@
   function pick(id: string) {
     categoryId = categoryId === id ? null : id;
     catTouched = true;
-  }
-
-  function dropTag(t: string) {
-    tags = tags.filter((x) => x !== t);
-    dropped.add(t);
+    guessed = false;
   }
 
   function save() {
-    const base = { type: kind, creator, source, categoryId, tags };
+    const base = { type: kind, creator, source, categoryId, tags: chosen };
     let last = null;
     if (files.length) {
       files.forEach((f, i) => {
@@ -123,18 +137,23 @@
     </div>
   </div>
 
-  <div class="label">Category</div>
+  <div class="label">
+    Category
+    {#if guessed}<span class="sub">· picked for you, tap to change</span>
+    {:else if suggested.length}<span class="sub">· best guesses first</span>{/if}
+  </div>
   <CatChips categories={lib.categories} current={categoryId} first={suggested} onpick={pick} />
 
-  {#if tags.length}
-    <div class="label">Tags <span class="sub">· tap × to drop</span></div>
+  {#if ideas.length}
+    <div class="label">Tags <span class="sub">· tap to add or remove</span></div>
     <div class="tags">
-      {#each tags as t (t)}
-        {@const c = tagColor(t)}
-        <span class="tag" style="background:{c.bg};color:{c.fg}">
-          {t}
-          <button aria-label="Drop {t}" onclick={() => dropTag(t)}><Icon name="x" size={14} stroke={2} /></button>
-        </span>
+      {#each ideas as idea (idea.tag)}
+        {@const on = chosen.includes(idea.tag)}
+        {@const c = tagColor(idea.tag)}
+        <button class="tag" class:off={!on} aria-pressed={on} style={on ? `background:${c.bg};color:${c.fg}` : ''} onclick={() => toggleTag(idea.tag)}>
+          {#if on}<Icon name="check" size={13} stroke={2.6} />{:else}<Icon name="plus" size={13} stroke={2.4} />{/if}
+          {idea.tag}
+        </button>
       {/each}
     </div>
   {/if}
@@ -257,10 +276,17 @@
     font-weight: 600;
     font-size: 13.1px;
   }
-  .tag button {
-    display: grid;
-    margin-left: 7.9px;
-    opacity: 0.55;
+  .tag {
+    gap: 5px;
+    padding: 0 13.1px 0 10.5px;
+    transition:
+      background-color 0.15s,
+      color 0.15s;
+  }
+  .tag.off {
+    background: transparent;
+    color: var(--muted);
+    box-shadow: inset 0 0 0 1.5px var(--line);
   }
   .wide {
     width: 100%;

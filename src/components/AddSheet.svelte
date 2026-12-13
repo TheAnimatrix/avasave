@@ -6,7 +6,8 @@
   import { closeSheet, openPage, toast } from '../lib/nav.svelte';
   import { TYPE_LABEL, type SaveType } from '../lib/types';
   import { detectType, fetchMeta, sourceName, storeImage } from '../lib/linkinfo';
-  import { suggestCategory, suggestTags, tagColor } from '../lib/tags';
+  import { suggestTags, tagColor } from '../lib/tags';
+  import { guessCategory } from '../lib/classify';
   import { fileToDataUrl, findUrl, inkOn, normalizeUrl, pickFile, resizeImage, stripeBg, uid } from '../lib/util';
   import Sheet from './Sheet.svelte';
   import Icon from './Icon.svelte';
@@ -52,7 +53,8 @@
     const manual = tags.filter((t) => !sug.includes(t) && !autoTags.has(t));
     autoTags = new Set(sug);
     tags = [...manual, ...sug].slice(0, 8);
-    if (!catTouched) categoryId = suggestCategory(text, tags, lib.categories, lib.saves) ?? categoryId;
+    // the same on-phone guess as the Share sheet; only picks when it is clearly right
+    if (!catTouched) categoryId = guessCategory({ title, caption: note, creator, url, tags }, lib.categories, lib.saves).pick ?? categoryId;
   }
   let autoTags = new Set<string>();
 

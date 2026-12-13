@@ -1,7 +1,7 @@
 {
   "name": "avasave",
   "private": true,
-  "version": "1.0.2",
+  "version": "1.1.0",
   "description": "Save reels, posts, videos and links on your phone, sorted into colored categories. No account, no server.",
   "license": "GPL-3.0-only",
   "type": "module",
