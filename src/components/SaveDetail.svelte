@@ -6,7 +6,12 @@
   import { tagColor } from '../lib/tags';
   import { openOriginal } from '../lib/open';
   import { cancelReminder } from '../lib/notify';
+  import { slide } from 'svelte/transition';
+  import { cubicOut } from 'svelte/easing';
+  import { reducedMotion } from '../lib/motion';
+  import { deleteSharedFile, openSharedFile } from '../lib/shareIntent';
   import Icon from './Icon.svelte';
+  import CatChips from './CatChips.svelte';
 
   let { id }: { id: string } = $props();
   const save = $derived(lib.saves.find((s) => s.id === id));
@@ -21,6 +26,19 @@
   let newTopic = $state('');
   let editingTitle = $state(false);
   let coverFailed = $state(false);
+  let picking = $state(false);
+
+  function moveTo(cid: string) {
+    if (save && save.categoryId !== cid) updateSave(save.id, { categoryId: cid });
+    picking = false;
+  }
+
+  /** a shared photo or video opens from the phone; a link opens in its app */
+  function openIt() {
+    if (!save) return;
+    if (save.file) openSharedFile(save.file, save.fileMime);
+    else openOriginal(save.url);
+  }
 
   function del() {
     if (!save) return;
@@ -37,6 +55,7 @@
             await cancelReminder(s.reminderId);
             popPage();
             deleteSave(s.id);
+            deleteSharedFile(s.file);
             toast('Deleted');
           },
         },
@@ -121,7 +140,7 @@
       </div>
     </div>
 
-    <button class="cover" style={save.cover && !coverFailed ? 'background-color:' + color : stripeBg(color, 'soft')} onclick={() => openOriginal(save.url)}>
+    <button class="cover" style={save.cover && !coverFailed ? 'background-color:' + color : stripeBg(color, 'soft')} onclick={openIt}>
       {#if save.cover && !coverFailed}
         <img src={save.cover} alt="" onerror={() => (coverFailed = true)} />
       {/if}
@@ -133,12 +152,24 @@
     </button>
 
     <div class="pills">
-      <button class="cat" style="background:{cat ? color : '#fff'};color:{cat ? inkOn(color) : 'var(--muted)'}" onclick={() => openSheet({ kind: 'pickCategory', saveId: save.id })}>
+      <button
+        class="cat"
+        class:open={picking}
+        aria-expanded={picking}
+        style="background:{cat ? color : '#fff'};color:{cat ? inkOn(color) : 'var(--muted)'}"
+        onclick={() => (picking = !picking)}
+      >
         {cat?.name ?? 'No category'} <span class="tri"></span>
       </button>
       <button class="typ" onclick={() => openSheet({ kind: 'pickType', saveId: save.id })}>{TYPE_LABEL[save.type]}</button>
       <span class="when">Saved {fmtDate(save.createdAt)}</span>
     </div>
+
+    {#if picking}
+      <div class="picker card" transition:slide={{ duration: reducedMotion() ? 0 : 220, easing: cubicOut }}>
+        <CatChips categories={lib.categories} current={save.categoryId} onpick={moveTo} />
+      </div>
+    {/if}
 
     {#if editingTitle}
       <textarea
@@ -157,8 +188,8 @@
     {/if}
     <div class="src">{[save.source || 'Link', save.creator].filter(Boolean).join(' · ')}</div>
 
-    <button class="view" onclick={() => openOriginal(save.url)} disabled={!save.url}>
-      <span>View original</span>
+    <button class="view" onclick={openIt} disabled={!save.url && !save.file}>
+      <span>{save.file ? (save.fileMime?.startsWith('video/') ? 'Open video' : 'Open photo') : 'View original'}</span>
       <span class="go"><Icon name="external" size={17.5} stroke={2.2} /></span>
     </button>
 
@@ -238,6 +269,8 @@
 <style>
   .detail {
     padding-top: calc(var(--safe-top) + 0.25px);
+    /* no floating bar on this page, so only the gesture area needs room */
+    padding-bottom: calc(var(--safe-bottom) + 24px);
   }
   .top {
     display: flex;
@@ -320,13 +353,22 @@
     font-size: 13.83px;
     gap: 7.88px;
   }
+  .picker {
+    margin-top: 13px;
+    padding: 12px;
+    border-radius: 24px;
+  }
   .tri {
+    transition: transform 0.2s;
     width: 0;
     height: 0;
     border-left: 2.89px solid transparent;
     border-right: 2.89px solid transparent;
     border-top: 4.73px solid currentColor;
     margin-top: 1px;
+  }
+  .cat.open .tri {
+    transform: rotate(180deg);
   }
   .typ {
     background: #fff;

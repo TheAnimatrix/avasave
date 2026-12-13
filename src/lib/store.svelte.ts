@@ -74,7 +74,7 @@ export function sanitizeSave(s: Partial<Save>): Save {
   return {
     id: String(s.id || uid()),
     url: String(s.url || ''),
-    type: (['reel', 'post', 'tiktok', 'video', 'link'].includes(s.type as string) ? s.type : 'link') as Save['type'],
+    type: (['reel', 'post', 'tiktok', 'video', 'photo', 'link'].includes(s.type as string) ? s.type : 'link') as Save['type'],
     title: String(s.title || ''),
     creator: String(s.creator || ''),
     source: String(s.source || ''),
@@ -95,6 +95,7 @@ export function sanitizeSave(s: Partial<Save>): Save {
     updatedAt: Number(s.updatedAt) || Number(s.createdAt) || now,
     cover: typeof s.cover === 'string' ? s.cover : '',
     coverIsCustom: !!s.coverIsCustom,
+    ...(s.file ? { file: String(s.file), fileMime: String(s.fileMime || '') } : {}),
   };
 }
 

@@ -1,4 +1,4 @@
-export type SaveType = 'reel' | 'post' | 'tiktok' | 'video' | 'link';
+export type SaveType = 'reel' | 'post' | 'tiktok' | 'video' | 'photo' | 'link';
 
 export interface Category {
   id: string;
@@ -40,6 +40,9 @@ export interface Save {
   /** data: URL (stored on device) or a remote https URL */
   cover: string;
   coverIsCustom: boolean;
+  /** a photo or video shared into the app: its copy in the app's own storage, and its kind */
+  file?: string;
+  fileMime?: string;
 }
 
 export interface Settings {
@@ -59,5 +62,6 @@ export const TYPE_LABEL: Record<SaveType, string> = {
   post: 'Post',
   tiktok: 'TikTok',
   video: 'Video',
+  photo: 'Photo',
   link: 'Link',
 };

@@ -1,4 +1,5 @@
 // Which screen is showing, plus sheets, dialogs and toasts.
+import type { SharedItem } from './shareIntent';
 export type Tab = 'home' | 'search' | 'map' | 'fav';
 
 export type Page = { kind: 'save'; id: string } | { kind: 'category'; id: string } | { kind: 'library' };
@@ -9,6 +10,7 @@ export type Motion = 'push' | 'pop' | 'tab' | 'none';
 
 export type Sheet =
   | { kind: 'add'; url?: string; title?: string }
+  | { kind: 'share'; item: SharedItem }
   | { kind: 'category'; id?: string }
   | { kind: 'place'; saveId: string }
   | { kind: 'remind'; saveId: string }

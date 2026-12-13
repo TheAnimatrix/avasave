@@ -7,9 +7,8 @@
   import { lib, ui, load, flush, getSave } from './lib/store.svelte';
   import { nav, goBack, openSheet, openPage, type StackPage, type Tab } from './lib/nav.svelte';
   import { pageIn, pageOut, reducedMotion, tabIn } from './lib/motion';
-  import { listenForShares } from './lib/shareIntent';
+  import { listenForShares, type SharedItem } from './lib/shareIntent';
   import { onNotificationTap, setWeeklyNudge } from './lib/notify';
-  import { findUrl } from './lib/util';
   import Nav from './components/Nav.svelte';
   import Home from './components/Home.svelte';
   import Search from './components/Search.svelte';
@@ -19,6 +18,7 @@
   import CategoryPage from './components/CategoryPage.svelte';
   import Library from './components/Library.svelte';
   import AddSheet from './components/AddSheet.svelte';
+  import ShareSheet from './components/ShareSheet.svelte';
   import CategorySheet from './components/CategorySheet.svelte';
   import PickSheet from './components/PickSheet.svelte';
   import RemindSheet from './components/RemindSheet.svelte';
@@ -75,15 +75,11 @@
     }
   });
 
-  function handleShared(text: string, subject?: string) {
-    const url = findUrl(text) ?? '';
-    // shared text is often "caption … https://link"; keep the caption as a title hint
-    let title = text.replace(url, '').trim();
-    if (!title && subject) title = subject;
-    if (title.length > 300) title = title.slice(0, 300);
+  /** something shared from another app: a link, text, photos or videos. Open the quick "Save to" sheet. */
+  function handleShared(item: SharedItem) {
     nav.dialog = null;
     nav.sheet = null;
-    setTimeout(() => openSheet({ kind: 'add', url: url || text.trim(), title }), 60);
+    setTimeout(() => openSheet({ kind: 'share', item }), 60);
   }
 
   onMount(() => {
@@ -94,7 +90,7 @@
       const params = new URLSearchParams(location.search);
       // sample data only exists in development builds, never in the app on the phone
       if (import.meta.env.DEV && params.has('seed') && lib.saves.length === 0) (await import('./lib/seed')).seedSamples();
-      await listenForShares((item) => handleShared(item.text, item.subject));
+      await listenForShares(handleShared);
       onNotificationTap((saveId) => {
         if (saveId && getSave(saveId)) {
           nav.sheet = null;
@@ -165,13 +161,15 @@
       </div>
     {/each}
 
-    {#if !(page && page.kind === 'library')}
+    <!-- the floating bar sits over the bottom of the page, so pages with their own Back hide it -->
+    {#if !(page && (page.kind === 'library' || page.kind === 'save'))}
       <div class="dockwrap" transition:fade={{ duration: reducedMotion() ? 0 : 160 }}><Nav /></div>
     {/if}
 
     {#if nav.sheet}
       {#key nav.sheet}
         {#if nav.sheet.kind === 'add'}<AddSheet url={nav.sheet.url} title={nav.sheet.title} />
+        {:else if nav.sheet.kind === 'share'}<ShareSheet item={nav.sheet.item} />
         {:else if nav.sheet.kind === 'category'}<CategorySheet id={nav.sheet.id} />
         {:else if nav.sheet.kind === 'pickCategory'}<PickSheet saveId={nav.sheet.saveId} what="category" />
         {:else if nav.sheet.kind === 'pickType'}<PickSheet saveId={nav.sheet.saveId} what="type" />
